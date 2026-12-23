@@ -1,6 +1,7 @@
 
 package com.discipline.planner
 
+import com.discipline.planner.ui.StudyTimer
 import com.discipline.planner.ui.Progress
 import com.discipline.planner.ui.Tasks
 import com.discipline.planner.ui.Timetable
@@ -36,7 +37,13 @@ class MainActivity : ComponentActivity() {
 fun PlannerApp() {
     var selectedTab by remember { mutableIntStateOf(0) }
 
-    val tabs = listOf("Home", "Timetable", "Tasks", "Progress")
+    val tabs = listOf(
+    "Home",
+    "Timetable",
+    "Tasks",
+    "Timer",
+    "Progress"
+)
 
     Scaffold(
         containerColor = Background,
