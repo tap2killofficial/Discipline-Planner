@@ -106,25 +106,6 @@ fun Dashboard() {
 }
 
 @Composable
-fun TimetableScreen() {
-    Text("Weekly Timetable", color = Color.White, fontSize = 26.sp)
-    Spacer(Modifier.height(20.dp))
-
-    listOf(
-        "Monday" to "Math • Physics • Computer Class",
-        "Tuesday" to "Chemistry • English • Self Study",
-        "Wednesday" to "Math • Computer Class",
-        "Thursday" to "Physics • Chemistry",
-        "Friday" to "Math • Computer Class",
-        "Saturday" to "Revision • Practice",
-        "Sunday" to "Weekly Review"
-    ).forEach { (day, activity) ->
-        PlannerCard(day, activity)
-        Spacer(Modifier.height(10.dp))
-    }
-}
-
-@Composable
 fun TasksScreen() {
     Text("My Tasks", color = Color.White, fontSize = 26.sp)
     Spacer(Modifier.height(20.dp))
