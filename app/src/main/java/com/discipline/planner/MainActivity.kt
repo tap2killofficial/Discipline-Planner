@@ -2,6 +2,8 @@
 package com.discipline.planner
 
 import com.discipline.planner.ui.Settings
+import com.google.firebase.FirebaseApp
+import android.util.Log
 import com.discipline.planner.ui.AIAssistant
 import com.discipline.planner.ui.WaterReminder
 import com.discipline.planner.ui.MusicPlayer
@@ -35,6 +37,7 @@ private val Accent = Color(0xFFB69CFF)
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        FirebaseApp.initializeApp(this)
         ProgressNotificationScheduler.scheduleBoth(this)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
     if (
