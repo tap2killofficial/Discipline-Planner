@@ -68,7 +68,7 @@ fun PlannerApp() {
         ) {
             when (selectedTab) {
                 0 -> Dashboard()
-                1 -> TimetableScreen()
+                1 -> Timetable()
                 2 -> TasksScreen()
                 3 -> ProgressScreen()
             }
