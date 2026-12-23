@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -18,142 +19,290 @@ import org.json.JSONObject
 data class PlannerTask(
     val id: Int,
     val title: String,
-    val completed: Boolean = false
+    val completed: Boolean = false,
+    val priority: String = "Medium",
+    val deadline: String = ""
 )
+
+private val taskPurple = Color(0xFFB69CFF)
+private val taskCard = Color(0xFF202438)
 
 @Composable
 fun Tasks() {
-
     val context = LocalContext.current
     val prefs = remember {
         context.getSharedPreferences("planner_data", Context.MODE_PRIVATE)
     }
 
+    var tasks by remember { mutableStateOf(loadTasks(prefs)) }
     var taskName by remember { mutableStateOf("") }
+    var priority by remember { mutableStateOf("Medium") }
+    var deadline by remember { mutableStateOf("") }
+    var editing by remember { mutableStateOf<PlannerTask?>(null) }
+    var showDialog by remember { mutableStateOf(false) }
+    var filter by remember { mutableStateOf("All") }
 
-    var tasks by remember {
-        mutableStateOf(loadTasks(prefs))
-    }
-
-    val nextId = (tasks.maxOfOrNull { it.id } ?: 0) + 1
-
-    fun save() {
+    fun save(updated: List<PlannerTask>) {
+        tasks = updated
         val array = JSONArray()
-
-        tasks.forEach { task ->
+        updated.forEach { task ->
             val obj = JSONObject()
             obj.put("id", task.id)
             obj.put("title", task.title)
             obj.put("completed", task.completed)
+            obj.put("priority", task.priority)
+            obj.put("deadline", task.deadline)
             array.put(obj)
         }
-
-        prefs.edit()
-            .putString("tasks", array.toString())
-            .apply()
+        prefs.edit().putString("tasks", array.toString()).apply()
     }
 
+    val completed = tasks.count { it.completed }
+    val percentage = if (tasks.isEmpty()) 0 else completed * 100 / tasks.size
+
     Column(Modifier.fillMaxSize()) {
+        Text("My Tasks", color = Color.White, fontSize = 27.sp)
+        Text("Organise your day and stay focused", color = Color.LightGray)
 
-        Text("My Tasks", color = Color.White, fontSize = 26.sp)
+        Spacer(Modifier.height(16.dp))
 
-        Spacer(Modifier.height(15.dp))
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(18.dp),
+            colors = CardDefaults.cardColors(containerColor = taskCard)
+        ) {
+            Column(Modifier.padding(16.dp)) {
+                Text("Your Progress", color = taskPurple, fontSize = 18.sp)
+                Spacer(Modifier.height(8.dp))
+                Text("$completed / ${tasks.size} completed  •  $percentage%",
+                    color = Color.White)
+                Spacer(Modifier.height(10.dp))
+                LinearProgressIndicator(
+                    progress = { percentage / 100f },
+                    modifier = Modifier.fillMaxWidth(),
+                    color = taskPurple,
+                    trackColor = Color(0xFF393D50)
+                )
+            }
+        }
 
-        OutlinedTextField(
-            value = taskName,
-            onValueChange = { taskName = it },
-            label = { Text("Enter new task") },
-            modifier = Modifier.fillMaxWidth()
-        )
+        Spacer(Modifier.height(14.dp))
 
         Button(
             onClick = {
-                if (taskName.isNotBlank()) {
-                    tasks = tasks + PlannerTask(
-                        nextId,
-                        taskName.trim()
-                    )
-                    taskName = ""
-                    save()
-                }
-            }
+                editing = null
+                taskName = ""
+                priority = "Medium"
+                deadline = ""
+                showDialog = true
+            },
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(containerColor = taskPurple)
         ) {
-            Text("Add Task +")
+            Text("+ Add New Task", color = Color(0xFF171421))
         }
 
         Spacer(Modifier.height(12.dp))
 
-        Text(
-            "Completed: ${tasks.count { it.completed }} / ${tasks.size}",
-            color = Color(0xFFB69CFF)
-        )
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("All", "Pending", "Completed").forEach {
+                FilterChip(
+                    selected = filter == it,
+                    onClick = { filter = it },
+                    label = { Text(it) }
+                )
+            }
+        }
 
-        LazyColumn {
-            items(tasks, key = { it.id }) { task ->
+        Spacer(Modifier.height(10.dp))
 
-                Row(
+        val visibleTasks = tasks.filter {
+            when (filter) {
+                "Pending" -> !it.completed
+                "Completed" -> it.completed
+                else -> true
+            }
+        }
+
+        LazyColumn(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            items(visibleTasks, key = { it.id }) { task ->
+                Card(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = taskCard)
                 ) {
+                    Column(Modifier.padding(14.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(Modifier.weight(1f)) {
+                                Checkbox(
+                                    checked = task.completed,
+                                    onCheckedChange = { checked ->
+                                        save(tasks.map {
+                                            if (it.id == task.id)
+                                                it.copy(completed = checked)
+                                            else it
+                                        })
+                                    },
+                                    colors = CheckboxDefaults.colors(
+                                        checkedColor = taskPurple
+                                    )
+                                )
 
-                    Row(Modifier.weight(1f)) {
-
-                        Checkbox(
-                            checked = task.completed,
-                            onCheckedChange = { checked ->
-                                tasks = tasks.map {
-                                    if (it.id == task.id)
-                                        it.copy(completed = checked)
-                                    else it
+                                Column(Modifier.padding(top = 10.dp)) {
+                                    Text(
+                                        task.title,
+                                        color = if (task.completed)
+                                            Color.LightGray else Color.White,
+                                        fontSize = 16.sp
+                                    )
+                                    Text(
+                                        "Priority: ${task.priority}",
+                                        color = when (task.priority) {
+                                            "High" -> Color(0xFFFF7777)
+                                            "Low" -> Color(0xFF81D4A0)
+                                            else -> taskPurple
+                                        },
+                                        fontSize = 12.sp
+                                    )
+                                    if (task.deadline.isNotBlank()) {
+                                        Text(
+                                            "Deadline: ${task.deadline}",
+                                            color = Color.LightGray,
+                                            fontSize = 12.sp
+                                        )
+                                    }
                                 }
-                                save()
                             }
-                        )
-
-                        Text(
-                            task.title,
-                            color = Color.White,
-                            modifier = Modifier.padding(top = 14.dp)
-                        )
-                    }
-
-                    TextButton(
-                        onClick = {
-                            tasks = tasks.filterNot {
-                                it.id == task.id
-                            }
-                            save()
                         }
-                    ) {
-                        Text("Delete", color = Color.Red)
+
+                        Row {
+                            TextButton(onClick = {
+                                editing = task
+                                taskName = task.title
+                                priority = task.priority
+                                deadline = task.deadline
+                                showDialog = true
+                            }) {
+                                Text("Edit", color = taskPurple)
+                            }
+
+                            TextButton(onClick = {
+                                save(tasks.filterNot { it.id == task.id })
+                            }) {
+                                Text("Delete", color = Color(0xFFFF7777))
+                            }
+                        }
                     }
                 }
             }
         }
     }
+
+    if (showDialog) {
+        AlertDialog(
+            onDismissRequest = { showDialog = false },
+            containerColor = taskCard,
+            title = {
+                Text(
+                    if (editing == null) "New Task" else "Edit Task",
+                    color = Color.White
+                )
+            },
+            text = {
+                Column {
+                    OutlinedTextField(
+                        value = taskName,
+                        onValueChange = { taskName = it },
+                        label = { Text("Task name") },
+                        singleLine = true
+                    )
+
+                    Spacer(Modifier.height(10.dp))
+                    Text("Priority", color = Color.White)
+
+                    Row {
+                        listOf("Low", "Medium", "High").forEach { option ->
+                            Row(Modifier.weight(1f)) {
+                                RadioButton(
+                                    selected = priority == option,
+                                    onClick = { priority = option }
+                                )
+                                Text(option, color = Color.White,
+                                    modifier = Modifier.padding(top = 13.dp))
+                            }
+                        }
+                    }
+
+                    OutlinedTextField(
+                        value = deadline,
+                        onValueChange = { deadline = it },
+                        label = { Text("Deadline (e.g. 25 Dec)") },
+                        singleLine = true
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (taskName.isNotBlank()) {
+                        val updated = if (editing == null) {
+                            tasks + PlannerTask(
+                                (tasks.maxOfOrNull { it.id } ?: 0) + 1,
+                                taskName.trim(),
+                                false,
+                                priority,
+                                deadline.trim()
+                            )
+                        } else {
+                            tasks.map {
+                                if (it.id == editing?.id)
+                                    it.copy(
+                                        title = taskName.trim(),
+                                        priority = priority,
+                                        deadline = deadline.trim()
+                                    )
+                                else it
+                            }
+                        }
+                        save(updated)
+                        showDialog = false
+                    }
+                }) {
+                    Text("Save", color = taskPurple)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDialog = false }) {
+                    Text("Cancel", color = Color.LightGray)
+                }
+            }
+        )
+    }
 }
 
-fun loadTasks(
-    prefs: android.content.SharedPreferences
-): List<PlannerTask> {
-
+fun loadTasks(prefs: android.content.SharedPreferences): List<PlannerTask> {
     val saved = prefs.getString("tasks", null)
         ?: return listOf(
-            PlannerTask(1, "Study Mathematics"),
-            PlannerTask(2, "Study Physics"),
-            PlannerTask(3, "Study Chemistry")
+            PlannerTask(1, "Study Mathematics", priority = "High"),
+            PlannerTask(2, "Study Physics", priority = "Medium"),
+            PlannerTask(3, "Study Chemistry", priority = "Medium")
         )
 
     return try {
         val array = JSONArray(saved)
-
         List(array.length()) { index ->
             val obj = array.getJSONObject(index)
-
             PlannerTask(
                 id = obj.getInt("id"),
                 title = obj.getString("title"),
-                completed = obj.getBoolean("completed")
+                completed = obj.optBoolean("completed"),
+                priority = obj.optString("priority", "Medium"),
+                deadline = obj.optString("deadline", "")
             )
         }
     } catch (e: Exception) {
