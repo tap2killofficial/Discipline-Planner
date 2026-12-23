@@ -5,6 +5,7 @@ import com.discipline.planner.ui.Settings
 import com.discipline.planner.ui.StudyTimer
 import com.discipline.planner.ui.Progress
 import com.discipline.planner.ui.Tasks
+import com.discipline.planner.ProgressNotificationScheduler
 import com.discipline.planner.ui.Timetable
 import android.Manifest
 import android.content.pm.PackageManager
@@ -29,6 +30,7 @@ private val Accent = Color(0xFFB69CFF)
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        ProgressNotificationScheduler.scheduleBoth(this)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
     if (
         checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
