@@ -38,18 +38,18 @@ class ProgressNotificationReceiver : BroadcastReceiver() {
         )
 
         val hour = intent.getIntExtra("hour", 13)
-        schedule(context, hour)
+        ProgressNotificationScheduler.scheduleNext(context, hour)
     }
 }
 
 object ProgressNotificationScheduler {
 
     fun scheduleBoth(context: Context) {
-        schedule(context, 13)
-        schedule(context, 21)
+        scheduleNext(context, 13)
+        scheduleNext(context, 21)
     }
 
-    private fun schedule(context: Context, hour: Int) {
+    fun scheduleNext(context: Context, hour: Int) {
 
         val calendar = Calendar.getInstance().apply {
             set(Calendar.HOUR_OF_DAY, hour)
