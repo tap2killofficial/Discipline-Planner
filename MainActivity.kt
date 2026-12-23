@@ -76,11 +76,12 @@ fun PlannerApp() {
                 .padding(20.dp)
         ) {
             when (selectedTab) {
-                0 -> Dashboard()
-                1 -> Timetable()
-                2 -> Tasks()
-                3 -> Progress()
-            }
+    0 -> Dashboard()
+    1 -> Timetable()
+    2 -> Tasks()
+    3 -> StudyTimer()
+    4 -> Progress()
+}
         }
     }
 }
