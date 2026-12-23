@@ -2,6 +2,7 @@
 package com.discipline.planner
 
 import com.discipline.planner.ui.Settings
+import com.discipline.planner.ui.WaterReminder
 import com.discipline.planner.ui.StudyTimer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -62,9 +63,9 @@ fun PlannerApp() {
     "Tasks",
     "Timer",
     "Progress",
-    "Settings"
+    "Settings",
+    "Water"
 )
-
     Scaffold(
         containerColor = Background,
         bottomBar = {
@@ -102,6 +103,7 @@ fun PlannerApp() {
     3 -> StudyTimer()
     4 -> Progress()
     5 -> Settings()
+    6 -> WaterReminder()
 }
         }
     }
