@@ -1,6 +1,11 @@
 
 package com.discipline.planner
 
+import com.discipline.planner.ui.Settings
+import com.discipline.planner.ui.StudyTimer
+import com.discipline.planner.ui.Progress
+import com.discipline.planner.ui.Tasks
+import com.discipline.planner.ui.Timetable
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -33,7 +38,14 @@ class MainActivity : ComponentActivity() {
 fun PlannerApp() {
     var selectedTab by remember { mutableIntStateOf(0) }
 
-    val tabs = listOf("Home", "Timetable", "Tasks", "Progress")
+    val tabs = listOf(
+    "Home",
+    "Timetable",
+    "Tasks",
+    "Timer",
+    "Progress",
+    "Settings"
+)
 
     Scaffold(
         containerColor = Background,
@@ -66,11 +78,13 @@ fun PlannerApp() {
                 .padding(20.dp)
         ) {
             when (selectedTab) {
-                0 -> Dashboard()
-                1 -> TimetableScreen()
-                2 -> TasksScreen()
-                3 -> ProgressScreen()
-            }
+    0 -> Dashboard()
+    1 -> Timetable()
+    2 -> Tasks()
+    3 -> StudyTimer()
+    4 -> Progress()
+    5 -> Settings()
+}
         }
     }
 }
@@ -102,59 +116,6 @@ fun Dashboard() {
     Spacer(Modifier.height(15.dp))
 
     PlannerCard("Daily Motivation", "Small steps. Big results.")
-}
-
-@Composable
-fun TimetableScreen() {
-    Text("Weekly Timetable", color = Color.White, fontSize = 26.sp)
-    Spacer(Modifier.height(20.dp))
-
-    listOf(
-        "Monday" to "Math • Physics • Computer Class",
-        "Tuesday" to "Chemistry • English • Self Study",
-        "Wednesday" to "Math • Computer Class",
-        "Thursday" to "Physics • Chemistry",
-        "Friday" to "Math • Computer Class",
-        "Saturday" to "Revision • Practice",
-        "Sunday" to "Weekly Review"
-    ).forEach { (day, activity) ->
-        PlannerCard(day, activity)
-        Spacer(Modifier.height(10.dp))
-    }
-}
-
-@Composable
-fun TasksScreen() {
-    Text("My Tasks", color = Color.White, fontSize = 26.sp)
-    Spacer(Modifier.height(20.dp))
-
-    listOf(
-        "Study Mathematics",
-        "Study Physics",
-        "Study Chemistry",
-        "Practice Coding",
-        "Read a Book"
-    ).forEach { task ->
-        var completed by remember { mutableStateOf(false) }
-
-        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-            Checkbox(
-                checked = completed,
-                onCheckedChange = { completed = it }
-            )
-            Text(
-                task,
-                color = Color.White
-            )
-        }
-    }
-}
-
-@Composable
-fun ProgressScreen() {
-    Text("My Progress", color = Color.White, fontSize = 26.sp)
-    Spacer(Modifier.height(20.dp))
-    PlannerCard("Weekly Performance", "Keep improving every day!")
 }
 
 @Composable
