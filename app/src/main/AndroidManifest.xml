@@ -15,6 +15,11 @@
     android:enabled="true"
     android:exported="false" />
 
+        <receiver
+    android:name=".ProgressNotificationReceiver"
+    android:enabled="true"
+    android:exported="false" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true">
