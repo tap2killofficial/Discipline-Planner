@@ -1,6 +1,7 @@
 
 package com.discipline.planner
 
+import com.discipline.planner.ui.Tasks
 import com.discipline.planner.ui.Timetable
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -69,7 +70,7 @@ fun PlannerApp() {
             when (selectedTab) {
                 0 -> Dashboard()
                 1 -> Timetable()
-                2 -> TasksScreen()
+                2 -> Tasks()
                 3 -> ProgressScreen()
             }
         }
@@ -103,33 +104,6 @@ fun Dashboard() {
     Spacer(Modifier.height(15.dp))
 
     PlannerCard("Daily Motivation", "Small steps. Big results.")
-}
-
-@Composable
-fun TasksScreen() {
-    Text("My Tasks", color = Color.White, fontSize = 26.sp)
-    Spacer(Modifier.height(20.dp))
-
-    listOf(
-        "Study Mathematics",
-        "Study Physics",
-        "Study Chemistry",
-        "Practice Coding",
-        "Read a Book"
-    ).forEach { task ->
-        var completed by remember { mutableStateOf(false) }
-
-        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-            Checkbox(
-                checked = completed,
-                onCheckedChange = { completed = it }
-            )
-            Text(
-                task,
-                color = Color.White
-            )
-        }
-    }
 }
 
 @Composable
