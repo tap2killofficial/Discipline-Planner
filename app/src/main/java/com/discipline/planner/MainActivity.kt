@@ -89,48 +89,201 @@ fun PlannerApp() {
     }
 }
 
+
 @Composable
 fun Dashboard() {
-    Text("DISCIPLINE PLANNER", color = Accent)
-    Spacer(Modifier.height(20.dp))
+    val context = androidx.compose.ui.platform.LocalContext.current
 
-    Text(
-        "Welcome Back!",
-        color = Color.White,
-        fontSize = 29.sp
-    )
+    val prefs = remember {
+        context.getSharedPreferences("planner_data", android.content.Context.MODE_PRIVATE)
+    }
 
-    Text(
-        "Make today count.",
-        color = Color.LightGray
-    )
+    val savedTasks = prefs.getString("tasks", "[]") ?: "[]"
 
-    Spacer(Modifier.height(25.dp))
+    val taskData = remember(savedTasks) {
+        try {
+            val array = org.json.JSONArray(savedTasks)
+            val total = array.length()
+            var completed = 0
 
-    PlannerCard("Today's Progress", "65% Completed")
+            for (i in 0 until total) {
+                if (array.getJSONObject(i).optBoolean("completed")) {
+                    completed++
+                }
+            }
 
-    Spacer(Modifier.height(15.dp))
+            Pair(completed, total)
+        } catch (e: Exception) {
+            Pair(0, 0)
+        }
+    }
 
-    PlannerCard("Today's Goal", "Stay focused and consistent")
+    val progress = if (taskData.second > 0) {
+        taskData.first.toFloat() / taskData.second
+    } else {
+        0f
+    }
 
-    Spacer(Modifier.height(15.dp))
+    val hour = java.util.Calendar.getInstance()
+        .get(java.util.Calendar.HOUR_OF_DAY)
 
-    PlannerCard("Daily Motivation", "Small steps. Big results.")
+    val greeting = when {
+        hour < 12 -> "Good Morning!"
+        hour < 17 -> "Good Afternoon!"
+        else -> "Good Evening!"
+    }
+
+    val today = java.text.SimpleDateFormat(
+        "EEEE, dd MMMM yyyy",
+        java.util.Locale.getDefault()
+    ).format(java.util.Date())
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(androidx.compose.foundation.rememberScrollState())
+    ) {
+        Text(
+            "DISCIPLINE PLANNER",
+            color = Accent,
+            fontSize = 17.sp
+        )
+
+        Spacer(Modifier.height(12.dp))
+
+        Text(today, color = Color.LightGray, fontSize = 13.sp)
+
+        Spacer(Modifier.height(18.dp))
+
+        Text(
+            greeting,
+            color = Color.White,
+            fontSize = 30.sp
+        )
+
+        Text(
+            "Make today count.",
+            color = Color.LightGray,
+            fontSize = 16.sp
+        )
+
+        Spacer(Modifier.height(25.dp))
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = CardColor
+            )
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(20.dp),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column {
+                    Text(
+                        "Today's Progress",
+                        color = Accent,
+                        fontSize = 19.sp
+                    )
+
+                    Spacer(Modifier.height(12.dp))
+
+                    Text(
+                        "${taskData.first} of ${taskData.second} tasks",
+                        color = Color.White,
+                        fontSize = 16.sp
+                    )
+
+                    Text(
+                        "Keep going!",
+                        color = Color.LightGray,
+                        fontSize = 13.sp
+                    )
+                }
+
+                Box(
+                    modifier = Modifier.size(85.dp),
+                    contentAlignment = androidx.compose.ui.Alignment.Center
+                ) {
+                    CircularProgressIndicator(
+                        progress = { progress },
+                        modifier = Modifier.fillMaxSize(),
+                        color = Accent,
+                        trackColor = Color(0xFF393D50),
+                        strokeWidth = 8.dp
+                    )
+
+                    Text(
+                        "${(progress * 100).toInt()}%",
+                        color = Color.White,
+                        fontSize = 18.sp
+                    )
+                }
+            }
+        }
+
+        Spacer(Modifier.height(16.dp))
+
+        PlannerCard(
+            "Today's Goal",
+            "Stay focused and consistent."
+        )
+
+        Spacer(Modifier.height(16.dp))
+
+        PlannerCard(
+            "Daily Motivation",
+            "Small steps. Big results."
+        )
+
+        Spacer(Modifier.height(16.dp))
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = CardColor
+            )
+        ) {
+            Column(Modifier.padding(18.dp)) {
+                Text(
+                    "Your Daily Reminder",
+                    color = Accent,
+                    fontSize = 18.sp
+                )
+
+                Spacer(Modifier.height(8.dp))
+
+                Text(
+                    "Discipline is choosing what you want most over what you want now.",
+                    color = Color.White,
+                    fontSize = 15.sp
+                )
+            }
+        }
+
+        Spacer(Modifier.height(20.dp))
+    }
 }
 
 @Composable
 fun PlannerCard(title: String, subtitle: String) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
             containerColor = CardColor
         )
     ) {
         Column(Modifier.padding(18.dp)) {
-            Text(title, color = Accent, fontSize = 17.sp)
+            Text(title, color = Accent, fontSize = 18.sp)
+
             Spacer(Modifier.height(8.dp))
-            Text(subtitle, color = Color.White, fontSize = 14.sp)
+
+            Text(subtitle, color = Color.White, fontSize = 15.sp)
         }
     }
 }
