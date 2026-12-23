@@ -3,6 +3,7 @@ package com.discipline.planner.ui
 
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
+import com.discipline.planner.TaskReminderScheduler
 import android.content.Context
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -58,23 +59,52 @@ fun Tasks() {
     var filter by remember { mutableStateOf("All") }
 
     fun save(updated: List<PlannerTask>) {
-        tasks = updated
 
-        val array = JSONArray()
+    // Cancel old or changed reminders
+    tasks.forEach { oldTask ->
+        val newTask = updated.find { it.id == oldTask.id }
 
-        updated.forEach { task ->
-            val obj = JSONObject()
-            obj.put("id", task.id)
-            obj.put("title", task.title)
-            obj.put("completed", task.completed)
-            obj.put("priority", task.priority)
-            obj.put("deadline", task.deadline)
-            obj.put("reminderAt", task.reminderAt)
-            array.put(obj)
+        if (
+            newTask == null ||
+            newTask.completed ||
+            newTask.reminderAt != oldTask.reminderAt
+        ) {
+            TaskReminderScheduler.cancel(context, oldTask.id)
         }
-
-        prefs.edit().putString("tasks", array.toString()).apply()
     }
+
+    // Schedule pending task reminders
+    updated.forEach { task ->
+        if (
+            !task.completed &&
+            task.reminderAt > System.currentTimeMillis()
+        ) {
+            TaskReminderScheduler.schedule(
+                context,
+                task.id,
+                task.title,
+                task.reminderAt
+            )
+        }
+    }
+
+    tasks = updated
+
+    val array = JSONArray()
+
+    updated.forEach { task ->
+        val obj = JSONObject()
+        obj.put("id", task.id)
+        obj.put("title", task.title)
+        obj.put("completed", task.completed)
+        obj.put("priority", task.priority)
+        obj.put("deadline", task.deadline)
+        obj.put("reminderAt", task.reminderAt)
+        array.put(obj)
+    }
+
+    prefs.edit().putString("tasks", array.toString()).apply()
+}
 
     val completed = tasks.count { it.completed }
     val percentage = if (tasks.isEmpty()) 0
