@@ -2,6 +2,7 @@
 package com.discipline.planner
 
 import com.discipline.planner.ui.Settings
+import com.discipline.planner.ui.AIAssistant
 import com.discipline.planner.ui.WaterReminder
 import com.discipline.planner.ui.MusicPlayer
 import com.discipline.planner.ui.StudyTimer
@@ -66,7 +67,8 @@ fun PlannerApp() {
     "Progress",
     "Settings",
     "Water",
-    "Music"
+    "Music",
+    "AI Assistant"
 )
     
     Scaffold(
@@ -108,6 +110,7 @@ fun PlannerApp() {
     5 -> Settings()
     6 -> WaterReminder()
     7 -> MusicPlayer()
+    8 -> AIAssistant()
 }
         }
     }
