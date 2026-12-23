@@ -1,6 +1,8 @@
 
 package com.discipline.planner.ui
 
+import android.app.DatePickerDialog
+import android.app.TimePickerDialog
 import android.content.Context
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -15,21 +17,33 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.json.JSONArray
 import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
 
 data class PlannerTask(
     val id: Int,
     val title: String,
     val completed: Boolean = false,
     val priority: String = "Medium",
-    val deadline: String = ""
+    val deadline: String = "",
+    val reminderAt: Long = 0L
 )
 
 private val taskPurple = Color(0xFFB69CFF)
 private val taskCard = Color(0xFF202438)
 
+private fun formatReminder(time: Long): String {
+    return SimpleDateFormat(
+        "dd MMM yyyy, hh:mm a",
+        Locale.getDefault()
+    ).format(time)
+}
+
 @Composable
 fun Tasks() {
     val context = LocalContext.current
+
     val prefs = remember {
         context.getSharedPreferences("planner_data", Context.MODE_PRIVATE)
     }
@@ -38,13 +52,16 @@ fun Tasks() {
     var taskName by remember { mutableStateOf("") }
     var priority by remember { mutableStateOf("Medium") }
     var deadline by remember { mutableStateOf("") }
+    var reminderAt by remember { mutableStateOf(0L) }
     var editing by remember { mutableStateOf<PlannerTask?>(null) }
     var showDialog by remember { mutableStateOf(false) }
     var filter by remember { mutableStateOf("All") }
 
     fun save(updated: List<PlannerTask>) {
         tasks = updated
+
         val array = JSONArray()
+
         updated.forEach { task ->
             val obj = JSONObject()
             obj.put("id", task.id)
@@ -52,13 +69,16 @@ fun Tasks() {
             obj.put("completed", task.completed)
             obj.put("priority", task.priority)
             obj.put("deadline", task.deadline)
+            obj.put("reminderAt", task.reminderAt)
             array.put(obj)
         }
+
         prefs.edit().putString("tasks", array.toString()).apply()
     }
 
     val completed = tasks.count { it.completed }
-    val percentage = if (tasks.isEmpty()) 0 else completed * 100 / tasks.size
+    val percentage = if (tasks.isEmpty()) 0
+    else completed * 100 / tasks.size
 
     Column(Modifier.fillMaxSize()) {
         Text("My Tasks", color = Color.White, fontSize = 27.sp)
@@ -74,7 +94,7 @@ fun Tasks() {
             Column(Modifier.padding(16.dp)) {
                 Text("Your Progress", color = taskPurple, fontSize = 18.sp)
                 Spacer(Modifier.height(8.dp))
-                Text("$completed / ${tasks.size} completed  •  $percentage%",
+                Text("$completed / ${tasks.size} completed • $percentage%",
                     color = Color.White)
                 Spacer(Modifier.height(10.dp))
                 LinearProgressIndicator(
@@ -94,6 +114,7 @@ fun Tasks() {
                 taskName = ""
                 priority = "Medium"
                 deadline = ""
+                reminderAt = 0L
                 showDialog = true
             },
             modifier = Modifier.fillMaxWidth(),
@@ -135,48 +156,49 @@ fun Tasks() {
                     colors = CardDefaults.cardColors(containerColor = taskCard)
                 ) {
                     Column(Modifier.padding(14.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Row(Modifier.weight(1f)) {
-                                Checkbox(
-                                    checked = task.completed,
-                                    onCheckedChange = { checked ->
-                                        save(tasks.map {
-                                            if (it.id == task.id)
-                                                it.copy(completed = checked)
-                                            else it
-                                        })
-                                    },
-                                    colors = CheckboxDefaults.colors(
-                                        checkedColor = taskPurple
-                                    )
+                        Row {
+                            Checkbox(
+                                checked = task.completed,
+                                onCheckedChange = { checked ->
+                                    save(tasks.map {
+                                        if (it.id == task.id)
+                                            it.copy(completed = checked)
+                                        else it
+                                    })
+                                },
+                                colors = CheckboxDefaults.colors(
+                                    checkedColor = taskPurple
+                                )
+                            )
+
+                            Column(Modifier.padding(top = 10.dp)) {
+                                Text(
+                                    task.title,
+                                    color = if (task.completed)
+                                        Color.LightGray else Color.White,
+                                    fontSize = 16.sp
                                 )
 
-                                Column(Modifier.padding(top = 10.dp)) {
+                                Text(
+                                    "Priority: ${task.priority}",
+                                    color = taskPurple,
+                                    fontSize = 12.sp
+                                )
+
+                                if (task.deadline.isNotBlank()) {
                                     Text(
-                                        task.title,
-                                        color = if (task.completed)
-                                            Color.LightGray else Color.White,
-                                        fontSize = 16.sp
-                                    )
-                                    Text(
-                                        "Priority: ${task.priority}",
-                                        color = when (task.priority) {
-                                            "High" -> Color(0xFFFF7777)
-                                            "Low" -> Color(0xFF81D4A0)
-                                            else -> taskPurple
-                                        },
+                                        "Deadline: ${task.deadline}",
+                                        color = Color.LightGray,
                                         fontSize = 12.sp
                                     )
-                                    if (task.deadline.isNotBlank()) {
-                                        Text(
-                                            "Deadline: ${task.deadline}",
-                                            color = Color.LightGray,
-                                            fontSize = 12.sp
-                                        )
-                                    }
+                                }
+
+                                if (task.reminderAt > 0) {
+                                    Text(
+                                        "🔔 ${formatReminder(task.reminderAt)}",
+                                        color = taskPurple,
+                                        fontSize = 12.sp
+                                    )
                                 }
                             }
                         }
@@ -187,6 +209,7 @@ fun Tasks() {
                                 taskName = task.title
                                 priority = task.priority
                                 deadline = task.deadline
+                                reminderAt = task.reminderAt
                                 showDialog = true
                             }) {
                                 Text("Edit", color = taskPurple)
@@ -233,8 +256,12 @@ fun Tasks() {
                                     selected = priority == option,
                                     onClick = { priority = option }
                                 )
-                                Text(option, color = Color.White,
-                                    modifier = Modifier.padding(top = 13.dp))
+                                Text(
+                                    option,
+                                    color = Color.White,
+                                    modifier = Modifier.padding(top = 13.dp),
+                                    fontSize = 12.sp
+                                )
                             }
                         }
                     }
@@ -242,9 +269,65 @@ fun Tasks() {
                     OutlinedTextField(
                         value = deadline,
                         onValueChange = { deadline = it },
-                        label = { Text("Deadline (e.g. 25 Dec)") },
+                        label = { Text("Deadline (optional)") },
                         singleLine = true
                     )
+
+                    Spacer(Modifier.height(12.dp))
+
+                    Text("Task Reminder", color = taskPurple)
+
+                    OutlinedButton(
+                        onClick = {
+                            val cal = Calendar.getInstance()
+
+                            if (reminderAt > 0) {
+                                cal.timeInMillis = reminderAt
+                            }
+
+                            DatePickerDialog(
+                                context,
+                                { _, year, month, day ->
+                                    cal.set(Calendar.YEAR, year)
+                                    cal.set(Calendar.MONTH, month)
+                                    cal.set(Calendar.DAY_OF_MONTH, day)
+
+                                    TimePickerDialog(
+                                        context,
+                                        { _, hour, minute ->
+                                            cal.set(Calendar.HOUR_OF_DAY, hour)
+                                            cal.set(Calendar.MINUTE, minute)
+                                            cal.set(Calendar.SECOND, 0)
+                                            cal.set(Calendar.MILLISECOND, 0)
+
+                                            reminderAt = cal.timeInMillis
+                                        },
+                                        cal.get(Calendar.HOUR_OF_DAY),
+                                        cal.get(Calendar.MINUTE),
+                                        false
+                                    ).show()
+                                },
+                                cal.get(Calendar.YEAR),
+                                cal.get(Calendar.MONTH),
+                                cal.get(Calendar.DAY_OF_MONTH)
+                            ).show()
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            if (reminderAt > 0)
+                                formatReminder(reminderAt)
+                            else "Choose Date & Time"
+                        )
+                    }
+
+                    if (reminderAt > 0) {
+                        TextButton(onClick = {
+                            reminderAt = 0L
+                        }) {
+                            Text("Remove Reminder", color = Color(0xFFFF7777))
+                        }
+                    }
                 }
             },
             confirmButton = {
@@ -252,23 +335,25 @@ fun Tasks() {
                     if (taskName.isNotBlank()) {
                         val updated = if (editing == null) {
                             tasks + PlannerTask(
-                                (tasks.maxOfOrNull { it.id } ?: 0) + 1,
-                                taskName.trim(),
-                                false,
-                                priority,
-                                deadline.trim()
+                                id = (tasks.maxOfOrNull { it.id } ?: 0) + 1,
+                                title = taskName.trim(),
+                                priority = priority,
+                                deadline = deadline.trim(),
+                                reminderAt = reminderAt
                             )
                         } else {
                             tasks.map {
-                                if (it.id == editing?.id)
+                                if (it.id == editing?.id) {
                                     it.copy(
                                         title = taskName.trim(),
                                         priority = priority,
-                                        deadline = deadline.trim()
+                                        deadline = deadline.trim(),
+                                        reminderAt = reminderAt
                                     )
-                                else it
+                                } else it
                             }
                         }
+
                         save(updated)
                         showDialog = false
                     }
@@ -295,14 +380,17 @@ fun loadTasks(prefs: android.content.SharedPreferences): List<PlannerTask> {
 
     return try {
         val array = JSONArray(saved)
+
         List(array.length()) { index ->
             val obj = array.getJSONObject(index)
+
             PlannerTask(
                 id = obj.getInt("id"),
                 title = obj.getString("title"),
                 completed = obj.optBoolean("completed"),
                 priority = obj.optString("priority", "Medium"),
-                deadline = obj.optString("deadline", "")
+                deadline = obj.optString("deadline", ""),
+                reminderAt = obj.optLong("reminderAt", 0L)
             )
         }
     } catch (e: Exception) {
