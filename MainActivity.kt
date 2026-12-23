@@ -1,6 +1,7 @@
 
 package com.discipline.planner
 
+import com.discipline.planner.ui.Progress
 import com.discipline.planner.ui.Tasks
 import com.discipline.planner.ui.Timetable
 import android.os.Bundle
@@ -71,7 +72,7 @@ fun PlannerApp() {
                 0 -> Dashboard()
                 1 -> Timetable()
                 2 -> Tasks()
-                3 -> ProgressScreen()
+                3 -> Progress()
             }
         }
     }
@@ -104,13 +105,6 @@ fun Dashboard() {
     Spacer(Modifier.height(15.dp))
 
     PlannerCard("Daily Motivation", "Small steps. Big results.")
-}
-
-@Composable
-fun ProgressScreen() {
-    Text("My Progress", color = Color.White, fontSize = 26.sp)
-    Spacer(Modifier.height(20.dp))
-    PlannerCard("Weekly Performance", "Keep improving every day!")
 }
 
 @Composable
