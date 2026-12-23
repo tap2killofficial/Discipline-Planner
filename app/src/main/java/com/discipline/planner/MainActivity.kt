@@ -3,6 +3,8 @@ package com.discipline.planner
 
 import com.discipline.planner.ui.Settings
 import com.discipline.planner.ui.StudyTimer
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import com.discipline.planner.ui.Progress
 import com.discipline.planner.ui.Tasks
 import com.discipline.planner.ProgressNotificationScheduler
