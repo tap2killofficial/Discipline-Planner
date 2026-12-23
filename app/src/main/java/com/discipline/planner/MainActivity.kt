@@ -29,6 +29,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.google.firebase.appcheck.debug.DebugAppCheckProviderFactory
+import com.google.firebase.appcheck.FirebaseAppCheck
 
 private val Background = Color(0xFF10121B)
 private val CardColor = Color(0xFF202438)
@@ -38,6 +40,13 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         FirebaseApp.initializeApp(this)
+
+        val firebaseAppCheck = FirebaseAppCheck.getInstance()
+firebaseAppCheck.installAppCheckProviderFactory(
+    DebugAppCheckProviderFactory.getInstance()
+)
+
+    
         ProgressNotificationScheduler.scheduleBoth(this)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
     if (
