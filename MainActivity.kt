@@ -1,6 +1,7 @@
 
 package com.discipline.planner
 
+import com.discipline.planner.ui.Settings
 import com.discipline.planner.ui.StudyTimer
 import com.discipline.planner.ui.Progress
 import com.discipline.planner.ui.Tasks
@@ -42,7 +43,8 @@ fun PlannerApp() {
     "Timetable",
     "Tasks",
     "Timer",
-    "Progress"
+    "Progress",
+    "Settings"
 )
 
     Scaffold(
@@ -81,6 +83,7 @@ fun PlannerApp() {
     2 -> Tasks()
     3 -> StudyTimer()
     4 -> Progress()
+    5 -> Settings()
 }
         }
     }
