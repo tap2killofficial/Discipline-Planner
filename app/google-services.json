@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "133322682519",
+    "project_id": "discipline-planner-ai",
+    "storage_bucket": "discipline-planner-ai.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:133322682519:android:7141d6620fbd392e2e79d2",
+        "android_client_info": {
+          "package_name": "com.discipline.planner"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAa78-VGH3be6Trx67BNx4DyE_kFt-5ZT0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
